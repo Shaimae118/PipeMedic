@@ -33,7 +33,7 @@ PipeMedic treats AI agents as ordinary Kubernetes workloads: they are scheduled,
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-username>/pipemedic.git
+git clone https://github.com/Shaimae118/pipemedic.git 
 cd pipemedic
 make up
 ```
