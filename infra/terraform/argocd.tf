@@ -1,3 +1,7 @@
+locals {
+  repo_url = "https://github.com/Shaimae118/PipeMedic"
+}
+
 resource "helm_release" "argocd" {
   name             = "argocd"
   repository       = "https://argoproj.github.io/argo-helm"
@@ -13,7 +17,7 @@ resource "helm_release" "argocd" {
     },
     {
       name  = "configs.repositories.pipemedic.url"
-      value = "https://github.com/Shaimae118/PipeMedic"
+      value = local.repo_url
     },
     {
       name  = "configs.repositories.pipemedic.username"
@@ -25,5 +29,36 @@ resource "helm_release" "argocd" {
       name  = "configs.repositories.pipemedic.password"
       value = var.github_token
     }
+  ]
+}
+
+
+resource "helm_release" "argocd_app" {
+  name       = "argocd-app"
+  repository = "https://argoproj.github.io/argo-helm"
+  chart      = "argocd-apps"
+  version    = "2.0.10"
+  namespace  = "argocd"
+  depends_on = [helm_release.argocd]
+  values = [
+    yamlencode({
+      applications = { root = {
+        namespace = "argocd"
+        project   = "default"
+        source = {
+          repoURL        = local.repo_url
+          targetRevision = "main"
+          path           = "gitops/apps"
+        }
+        destination = {
+          server = "https://kubernetes.default.svc"
+        namespace = "argocd" }
+        syncPolicy = {
+          automated = {
+            prune = true
+        selfHeal = true } }
+        }
+      }
+    })
   ]
 }
