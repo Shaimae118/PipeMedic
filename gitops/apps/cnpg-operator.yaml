@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1      # the API that defines ArgoCD Applications
+kind: Application                     # the object type
+metadata:
+  name: cnpg-operator                 # its name in ArgoCD
+  namespace: argocd                   # Applications always live here
+spec:
+  project: default
+  source:                             # WHERE to get it: a Helm chart, not a Git folder
+    repoURL: https://cloudnative-pg.github.io/charts
+    chart: cloudnative-pg
+    targetRevision: 0.30.0               # the chart version
+  destination:                        # WHERE to install it
+    server: https://kubernetes.default.svc
+    namespace: cnpg-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true          # create cnpg-system if it doesn't exist
+      - ServerSideApply=true          # CNPG's type definitions are too big for the default apply
