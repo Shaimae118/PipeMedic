@@ -1,0 +1,12 @@
+apiVersion: postgresql.cnpg.io/v1   # the type the operator added
+kind: Cluster
+metadata:
+  name: warehouse                   # the database cluster's name; prefixes everything the operator creates
+spec:
+  instances: 1                      # 1 locally; 3 in production for high availability
+  bootstrap:
+    initdb:
+      database: warehouse           # the database to create
+      owner: pipemedic              # the user that owns it; the operator creates this user and its password
+  storage:
+    size: 10Gi                      # based on the volume estimate (~130 MB/day of raw JSON)

@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: warehouse                     # unique name for this app
+  namespace: argocd
+spec:
+  project: default
+  source:                             # WHERE to get it: a folder in my repo
+    repoURL: https://github.com/Shaimae118/PipeMedic
+    targetRevision: main
+    path: gitops/data/warehouse
+  destination:                        # WHERE to install it
+    server: https://kubernetes.default.svc
+    namespace: data
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5                        # try up to 5 times
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m   
