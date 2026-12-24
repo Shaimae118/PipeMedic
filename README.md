@@ -45,3 +45,17 @@ make up
 ## License
 
 MIT
+
+## How the Vélib' API works
+
+```mermaid
+flowchart TB
+  S["Vélib' stations<br/>~1,500 in Paris area"] -->|report bikes and docks| V["Vélib' central system"]
+  V -->|regenerates every minute| G["gbfs.json<br/>index of all feeds"]
+  G --> I["station_information.json<br/>name, location, capacity"]
+  G --> T["station_status.json<br/>bikes, docks, flags"]
+  G --> O["other feeds<br/>system info, etc."]
+  P["PipeMedic extract task<br/>(Airflow)"] -->|1. read the index| G
+  P -->|2. once a day| I
+  P -->|3. every 5 to 10 min| T
+```
