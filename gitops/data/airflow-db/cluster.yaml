@@ -1,0 +1,12 @@
+apiVersion: postgresql.cnpg.io/v1   # the type the operator added
+kind: Cluster
+metadata:
+  name: airflow-db                  
+spec:
+  instances: 1                      
+  bootstrap:
+    initdb:
+      database: airflow           # the database to create
+      owner: airflow              # the user that owns it
+  storage:
+    size: 2Gi                      
