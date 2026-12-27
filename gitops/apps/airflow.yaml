@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: airflow
+  namespace: argocd
+spec:
+  project: default
+
+  source:                                   # a Helm chart, like the CNPG operator
+    repoURL: https://airflow.apache.org     # Airflow's official chart repository
+    chart: airflow
+    targetRevision: 1.22.0                  # chart version 
+    helm:
+      valuesObject:                         # the chart's settings, written as YAML
+
+        executor: KubernetesExecutor        # each task runs in its own pod
+
+        postgresql:
+          enabled: false                    # don't create the bundled database
+
+        enableBuiltInSecretEnvVars:         # stop reading the DB address the chart's way...
+          AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: false
+          AIRFLOW_CONN_AIRFLOW_DB: false
+        secret:                             # ...and read it from the secret CNPG created
+          - envName: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN
+            secretName: airflow-db-app
+            secretKey: uri
+          - envName: AIRFLOW_CONN_AIRFLOW_DB
+            secretName: airflow-db-app
+            secretKey: uri
+
+        migrateDatabaseJob:                 # settings required when installing with ArgoCD
+          useHelmHooks: false
+          applyCustomEnv: true
+          jobAnnotations:
+            argocd.argoproj.io/hook: Sync
+        createUserJob:
+          useHelmHooks: false
+          applyCustomEnv: true
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: airflow                      # same namespace as airflow-db
+
+  ignoreDifferences:                        # don't fight over auto-generated secrets
+    - kind: Secret
+      jsonPointers:
+        - /data
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
