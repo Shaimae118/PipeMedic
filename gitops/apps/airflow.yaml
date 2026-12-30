@@ -38,12 +38,12 @@ spec:
           useHelmHooks: false
           applyCustomEnv: true  
       
-      dags:
-        gitSync:
-          enabled: true
-          repo: https://github.com/Shaimae118/PipeMedic.git
-          branch: main
-          subPath: pipelines/dags     # only this folder holds DAGs
+        dags:
+          gitSync:
+            enabled: true
+            repo: https://github.com/Shaimae118/PipeMedic.git
+            branch: main
+            subPath: pipelines/dags     # only this folder holds DAGs
 
   destination:
     server: https://kubernetes.default.svc
